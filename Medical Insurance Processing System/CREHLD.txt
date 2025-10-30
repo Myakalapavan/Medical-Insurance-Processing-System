@@ -1,0 +1,16 @@
+CREATE TABLE HOLDER_DETAILS (                                           00010000
+    HOLDER_ID       CHAR(5),                                            00020000
+    HOLDER_NAME     CHAR(10),                                           00030000
+    STREET          CHAR(20),                                           00040000
+    CITY            CHAR(20),                                           00050000
+    STATE           CHAR(20),                                           00060000
+    PIN_CODE        CHAR(6),                                            00070000
+    PHONE_NUMBER    CHAR(12),                                           00080000
+    POLICY_NUMBER   CHAR(10),                                           00090000
+    POLICY_AMOUNT   CHAR(13),                                           00100000
+    POLICY_ID       CHAR(5),                                            00110000
+    POLICY_CODE     CHAR(10),                                           00120000
+    AGENT_CODE      CHAR(5))                                            00130001
+IN SHRDB4.SHRTS4;                                                       00140001
+COMMIT;                                                                 00150001
+

@@ -1,0 +1,15 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. GENPOLC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       LINKAGE SECTION.
+       01 LK-POLICY-NUMBER   PIC 9(10).
+       01 LK-POLICY-ID       PIC X(5).
+       01 LK-POLICY-CODE     PIC 9(10).
+       PROCEDURE DIVISION USING LK-POLICY-NUMBER
+                                 LK-POLICY-ID
+                                 LK-POLICY-CODE.
+           MOVE LK-POLICY-ID(1:1) TO LK-POLICY-CODE(1:1)
+           MOVE LK-POLICY-NUMBER(1:9) TO LK-POLICY-CODE(2:9)
+           GOBACK.
+

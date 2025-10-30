@@ -1,0 +1,28 @@
+//TECN061J JOB NOTIFY=&SYSUID,RESTART=STEP003                           00010007
+//STEP001  EXEC PGM=IDCAMS                                              00020000
+//SYSPRINT DD  SYSOUT=*                                                 00030000
+//SYSIN    DD  *                                                        00040000
+  DEFINE GDG(NAME(TECN061.MEDICAL.INSURNSE.GDGBKP)   -                  00050004
+  LIMIT(10)                                       -                     00060002
+  SCRATCH                                         -                     00070002
+  NOEMPTY)                                                              00080002
+/*                                                                      00090002
+//STEP002  EXEC PGM=IDCAMS                                              00100003
+//SYSPRINT DD  SYSOUT=*                                                 00110003
+//INPDD    DD  DSN=TECN061.FINAL.HOLDER.DETAILS.INPUT,DISP=SHR          00120006
+//OUTDD1   DD  DSN=TECN061.MEDICAL.INSURNSE.GDGBKP(+1),                 00130004
+//             DISP=(NEW,CATLG,DELETE),                                 00140003
+//             LIKE=TECN061.FINAL.HOLDER.DETAILS.INPUT                  00150006
+//SYSIN    DD  *                                                        00160003
+  REPRO INFILE(INPDD) OUTFILE(OUTDD1)                                   00170004
+/*                                                                      00180003
+//STEP003  EXEC PGM=IDCAMS                                              00190003
+//SYSPRINT DD  SYSOUT=*                                                 00200003
+//INPDD    DD  DSN=TECN061.MEDICAL.INSURNSE.KSDS,DISP=SHR               00210004
+//OUTDD2   DD  DSN=TECN061.MEDICAL.INSURNSE.GDGBKP(+1),                 00220006
+//             DISP=(NEW,CATLG,DELETE),                                 00230006
+//             LIKE=TECN061.MEDICAL.INSURNSE.KSDS                       00240006
+//SYSIN    DD  *                                                        00250003
+  REPRO INFILE(INPDD) OUTFILE(OUTDD2)                                   00260004
+/*                                                                      00270003
+

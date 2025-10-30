@@ -1,0 +1,351 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. DBEX04.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT I001-INPUT ASSIGN TO FNLPSF
+           ORGANIZATION IS SEQUENTIAL
+           ACCESS MODE IS SEQUENTIAL
+           FILE STATUS IS WS-FS1.
+           SELECT I002-ERROR ASSIGN TO ERRPSF
+           ORGANIZATION IS SEQUENTIAL
+           ACCESS MODE IS SEQUENTIAL
+           FILE STATUS IS WS-FS2.
+           SELECT I003-MKSDS ASSIGN TO MKSDS
+           ORGANIZATION IS INDEXED
+           ACCESS MODE IS SEQUENTIAL
+           RECORD KEY IS K-HOLDER-ID
+           FILE STATUS IS WS-FS3.
+       DATA DIVISION.
+       FILE SECTION.
+       FD I001-INPUT
+           RECORDING MODE IS F.
+       01 I001-INPUT-RECORD.
+           05 I-HOLDER-ID      PIC X(5).
+           05 FILLER           PIC X.
+           05 I-HOLDER-NAME    PIC X(10).
+           05 FILLER           PIC X.
+           05 I-STREET         PIC X(20).
+           05 FILLER           PIC X.
+           05 I-CITY           PIC X(20).
+           05 FILLER           PIC X.
+           05 I-STATE          PIC X(20).
+           05 FILLER           PIC X.
+           05 I-PIN-CODE       PIC 9(6).
+           05 FILLER           PIC X.
+           05 I-PHONE-NUMBER   PIC 9(10).
+           05 FILLER           PIC X.
+           05 I-POLICY-NUMBER  PIC 9(10).
+           05 FILLER           PIC X.
+           05 I-POLICY-AMOUNT  PIC 9(10).
+           05 FILLER           PIC X.
+           05 I-POLICY-ID      PIC X(5).
+           05 FILLER           PIC X.
+           05 I-POLICY-CODE    PIC X(10).
+           05 FILLER           PIC X.
+           05 I-AGENT-CODE     PIC X(5).
+           05 FILLER           PIC X(18).
+       FD I002-ERROR
+           RECORDING MODE IS F.
+       01 I002-ERROR-RECORD.
+           05 E-HOLDER-ID      PIC X(5).
+           05 FILLER           PIC X.
+           05 E-HOLDER-NAME    PIC X(10).
+           05 FILLER           PIC X.
+           05 E-STREET         PIC X(20).
+           05 FILLER           PIC X.
+           05 E-CITY           PIC X(20).
+           05 FILLER           PIC X.
+           05 E-STATE          PIC X(20).
+           05 FILLER           PIC X.
+           05 E-PIN-CODE       PIC 9(6).
+           05 FILLER           PIC X.
+           05 E-PHONE-NUMBER   PIC 9(10).
+           05 FILLER           PIC X.
+           05 E-POLICY-NUMBER  PIC 9(10).
+           05 FILLER           PIC X.
+           05 E-POLICY-AMOUNT  PIC 9(10).
+           05 FILLER           PIC X.
+           05 E-POLICY-ID      PIC X(5).
+           05 FILLER           PIC X.
+           05 E-POLICY-CODE    PIC X(10).
+           05 FILLER           PIC X.
+           05 E-AGENT-CODE     PIC X(5).
+           05 FILLER           PIC X.
+           05 E-RECORD-REJ-REASON    PIC X(20).
+           05 FILLER           PIC X(37).
+       FD I003-MKSDS
+           RECORD CONTAINS 80 CHARACTERS.
+       01 I003-MKSDS-RECORD.
+           05 K-HOLDER-ID      PIC X(5).
+           05 FILLER           PIC X.
+           05 K-POLICY-ID      PIC X(5).
+           05 FILLER           PIC X.
+           05 K-POLICY-CODE    PIC X(10).
+           05 FILLER           PIC X.
+           05 K-AGENT-CODE     PIC X(5).
+           05 FILLER           PIC X(52).
+       WORKING-STORAGE SECTION.
+           EXEC SQL
+             INCLUDE DCLHLD
+           END-EXEC.
+           EXEC SQL
+             INCLUDE SQLCA
+           END-EXEC.
+       01 WS-POLICY-CODE      PIC 9(10).
+       01 WS-VALID-FLAG       PIC X VALUE 'Y'.
+       01 WS-SQLCODE       PIC S9(3) SIGN LEADING SEPARATE.
+       01 WS-FS1           PIC 9(2) VALUE 0.
+           88 WS1-SUCCESS   VALUE 00.
+           88 WS1-EOF       VALUE 10.
+       01 WS-FS2           PIC 9(2) VALUE 0.
+           88 WS2-SUCCESS   VALUE 00.
+           88 WS2-EOF       VALUE 10.
+       01 WS-FS3           PIC 9(2) VALUE 0.
+           88 WS3-SUCCESS   VALUE 00.
+           88 WS3-EOF       VALUE 10.
+       PROCEDURE DIVISION.
+       0000-MAIN-PARA.
+           PERFORM 1000-INITIALIZE-PARA THRU
+                   1000-INITIALIZE-PARA-EXIT
+           PERFORM 2000-PROCESS-PARA THRU
+                   2000-PROCESS-PARA-EXIT
+           PERFORM 9000-TERMINATION-PARA THRU
+                   9000-TERMINATION-PARA-EXIT.
+       0000-MAIN-PARA-EXIT.
+           EXIT.
+       1000-INITIALIZE-PARA.
+           DISPLAY 'INITIALIZATION PARA'.
+       1000-INITIALIZE-PARA-EXIT.
+           EXIT.
+       2000-PROCESS-PARA.
+           PERFORM 2100-OPEN-PARA THRU
+                   2100-OPEN-PARA-EXIT
+           PERFORM 2200-READ-PARA THRU
+                   2200-READ-PARA-EXIT UNTIL WS-FS1 = 10
+           PERFORM 2300-CLOSE-PARA THRU
+                   2300-CLOSE-PARA-EXIT.
+       2000-PROCESS-PARA-EXIT.
+           EXIT.
+       2100-OPEN-PARA.
+           OPEN INPUT I001-INPUT.
+           EVALUATE TRUE
+             WHEN WS-FS1 = 0
+               DISPLAY "INPUT FILE OPEN SUCCESS"
+             WHEN OTHER
+               DISPLAY "INPUT FILE OPEN FAILED" WS-FS1
+           END-EVALUATE.
+           OPEN OUTPUT I002-ERROR.
+           EVALUATE TRUE
+             WHEN WS-FS2 = 0
+               DISPLAY "ERROR FILE OPEN SUCCESS"
+             WHEN OTHER
+               DISPLAY "ERROR FILE OPEN FAILED" WS-FS2
+           END-EVALUATE.
+           OPEN OUTPUT I003-MKSDS.
+           EVALUATE TRUE
+             WHEN WS-FS3 = 0
+               DISPLAY "MKSDS CLUSTER FILE OPEN SUCCESS"
+             WHEN OTHER
+               DISPLAY "MKSDS CLUSTER FILE OPEN FAILED" WS-FS3
+           END-EVALUATE.
+       2100-OPEN-PARA-EXIT.
+           EXIT.
+       2200-READ-PARA.
+           READ I001-INPUT
+           EVALUATE TRUE
+             WHEN WS-FS1 = 0
+               DISPLAY "READ SUCCESS"
+               PERFORM VALID-PARA THRU
+                       VALID-PARA-EXIT
+             WHEN WS1-EOF
+               DISPLAY "END OF THE RECORDS REACHED FOR VALIDATE"
+             WHEN OTHER
+               DISPLAY "INPUT FILE READ FAILED" WS-FS1
+               PERFORM 2300-CLOSE-PARA THRU
+                       2300-CLOSE-PARA-EXIT
+           END-EVALUATE.
+       2200-READ-PARA-EXIT.
+           EXIT.
+       VALID-PARA.
+           EVALUATE TRUE
+             WHEN I-HOLDER-ID IS ALPHABETIC OR
+                  I-HOLDER-ID IS NUMERIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'HOLDER-ID IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN I-HOLDER-NAME IS NUMERIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'HOLDER-NAME IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN I-STREET IS NUMERIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'STREET IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN I-CITY IS NOT ALPHABETIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'CITY IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN I-STATE IS NOT ALPHABETIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'STATE IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN I-PIN-CODE IS NOT NUMERIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'PIN-CODE IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN I-PHONE-NUMBER IS NOT NUMERIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'PHONE-NUMBER IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN I-POLICY-NUMBER(1:9) IS NOT NUMERIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'POLICY-NUM IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN I-POLICY-AMOUNT IS NOT NUMERIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'POLICY-AMT IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN I-POLICY-ID IS ALPHABETIC OR
+                  I-POLICY-ID IS NUMERIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'POLICY-ID IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN I-AGENT-CODE IS ALPHABETIC OR
+                      I-AGENT-CODE IS NUMERIC
+               MOVE 'N' TO WS-VALID-FLAG
+               MOVE 'AGENT-CODE IS INVALID' TO E-RECORD-REJ-REASON
+             WHEN OTHER
+               MOVE 'Y' TO WS-VALID-FLAG
+           END-EVALUATE.
+           EVALUATE TRUE
+             WHEN WS-VALID-FLAG = 'Y'
+               DISPLAY "VALID THE RECORD SUCCESS"
+               CALL 'GENPOLC' USING I-POLICY-NUMBER,
+                                    I-POLICY-ID,
+                                    WS-POLICY-CODE
+               DISPLAY "SUB PROGRAM CALL SUCCESS" WS-POLICY-CODE
+               PERFORM MOVE-PARA THRU
+                       MOVE-PARA-EXIT
+           END-EVALUATE.
+           EVALUATE TRUE
+             WHEN WS-VALID-FLAG = 'N'
+               DISPLAY "VALID THE RECORD FAILED"
+               PERFORM MOVE-ERROR-PARA THRU
+                       MOVE-ERROR-PARA-EXIT
+           END-EVALUATE.
+       VALID-PARA-EXIT.
+           EXIT.
+       MOVE-PARA.
+              MOVE I-HOLDER-ID TO HV-HOLDER-ID
+              MOVE I-HOLDER-NAME TO HV-HOLDER-NAME
+              MOVE I-STREET TO HV-STREET
+              MOVE I-CITY TO HV-CITY
+              MOVE I-STATE TO HV-STATE
+              MOVE I-PIN-CODE TO HV-PIN-CODE
+              MOVE I-PHONE-NUMBER(1:2) TO HV-PHONE-NUMBER(1:2)
+              MOVE '-'      TO HV-PHONE-NUMBER(3:1)
+              MOVE I-PHONE-NUMBER(3:4) TO HV-PHONE-NUMBER(4:4)
+              MOVE '-'      TO HV-PHONE-NUMBER(8:1)
+              MOVE I-PHONE-NUMBER(7:4) TO HV-PHONE-NUMBER(9:4)
+              MOVE I-POLICY-NUMBER TO HV-POLICY-NUMBER
+              MOVE I-POLICY-AMOUNT(1:1) TO HV-POLICY-AMOUNT(1:1)
+              MOVE ','      TO HV-POLICY-AMOUNT(2:1)
+              MOVE I-POLICY-AMOUNT(2:3) TO HV-POLICY-AMOUNT(3:3)
+              MOVE ','      TO HV-POLICY-AMOUNT(6:1)
+              MOVE I-POLICY-AMOUNT(5:3) TO HV-POLICY-AMOUNT(7:3)
+              MOVE ','      TO HV-POLICY-AMOUNT(10:1)
+              MOVE I-POLICY-ID TO HV-POLICY-ID
+              MOVE I-POLICY-AMOUNT(8:3) TO HV-POLICY-AMOUNT(11:3)
+              MOVE WS-POLICY-CODE TO HV-POLICY-CODE
+              MOVE I-AGENT-CODE TO HV-AGENT-CODE
+              PERFORM INSERT-PARA THRU
+                      INSERT-PARA-EXIT.
+       MOVE-PARA-EXIT.
+           EXIT.
+       INSERT-PARA.
+           EXEC SQL
+             INSERT INTO TECN061.HOLDER_DETAILS
+             VALUES (:HV-HOLDER-ID,
+                     :HV-HOLDER-NAME,
+                     :HV-STREET,
+                     :HV-CITY,
+                     :HV-STATE,
+                     :HV-PIN-CODE,
+                     :HV-PHONE-NUMBER,
+                     :HV-POLICY-NUMBER,
+                     :HV-POLICY-AMOUNT,
+                     :HV-POLICY-ID,
+                     :HV-POLICY-CODE,
+                     :HV-AGENT-CODE)
+           END-EXEC.
+           MOVE SQLCODE TO WS-SQLCODE
+           EVALUATE TRUE
+             WHEN WS-SQLCODE = 0
+               DISPLAY "RECORD INSERT INTO TABLE SUCCESSFULLY"
+               PERFORM MKSDS-PARA THRU
+                       MKSDS-PARA-EXIT
+             WHEN OTHER
+               DISPLAY "RERDS ARE NOT INSERTED INTO TABLE" WS-SQLCODE
+               PERFORM 9000-TERMINATION-PARA THRU
+                       9000-TERMINATION-PARA-EXIT
+           END-EVALUATE.
+       INSERT-PARA-EXIT.
+           EXIT.
+       MKSDS-PARA.
+           MOVE I-HOLDER-ID TO K-HOLDER-ID
+           MOVE I-POLICY-ID TO K-POLICY-ID
+           MOVE WS-POLICY-CODE TO K-POLICY-CODE
+           MOVE I-AGENT-CODE TO K-AGENT-CODE
+           WRITE I003-MKSDS-RECORD
+           EVALUATE TRUE
+             WHEN WS-FS3 = 0
+               DISPLAY "RECORDS MOVE INTO KSDS SUCCESS"
+             WHEN OTHER
+               DISPLAY "RECORDS FAILED TO MOVE INTO KSDS" WS-FS3
+           END-EVALUATE.
+       MKSDS-PARA-EXIT.
+           EXIT.
+       MOVE-ERROR-PARA.
+           MOVE I-HOLDER-ID TO E-HOLDER-ID
+           MOVE I-HOLDER-NAME TO E-HOLDER-NAME
+           MOVE I-STREET TO E-STREET
+           MOVE I-CITY TO E-CITY
+           MOVE I-STATE TO E-STATE
+           MOVE I-PIN-CODE TO E-PIN-CODE
+           MOVE I-PHONE-NUMBER TO E-PHONE-NUMBER
+           MOVE I-POLICY-NUMBER TO E-POLICY-NUMBER
+           MOVE I-POLICY-AMOUNT TO E-POLICY-AMOUNT
+           MOVE I-POLICY-AMOUNT TO E-POLICY-AMOUNT
+           MOVE I-POLICY-CODE TO E-POLICY-CODE
+           MOVE I-AGENT-CODE TO E-AGENT-CODE
+           WRITE I002-ERROR-RECORD
+           EVALUATE TRUE
+             WHEN WS-FS2 = 0
+               DISPLAY 'MOVE ERROR REC SUCC'
+             WHEN OTHER
+               DISPLAY 'ERR OCCURED WHILE MOVE TO ERR FILE' WS-FS2
+               PERFORM 2300-CLOSE-PARA THRU
+                       2300-CLOSE-PARA-EXIT
+           END-EVALUATE.
+       MOVE-ERROR-PARA-EXIT.
+           EXIT.
+       2300-CLOSE-PARA.
+           CLOSE I001-INPUT
+           EVALUATE TRUE
+             WHEN WS-FS1 = 0
+               DISPLAY "CLOSE INPUT SUCCESSFULLY"
+             WHEN OTHER
+               DISPLAY "CLOSE INPUT FAILED" WS-FS1
+           END-EVALUATE.
+           CLOSE I002-ERROR
+           EVALUATE TRUE
+             WHEN WS-FS2 = 0
+               DISPLAY "CLOSE ERROR SUCCESSFULLY"
+             WHEN OTHER
+               DISPLAY "CLOSE ERROR FAILED" WS-FS2
+           END-EVALUATE.
+           CLOSE I003-MKSDS
+           EVALUATE TRUE
+             WHEN WS-FS3 = 0
+               DISPLAY "CLOSE MKSDS SUCCESSFULLY"
+             WHEN OTHER
+               DISPLAY "CLOSE MKSDS FAILED" WS-FS3
+           END-EVALUATE.
+       2300-CLOSE-PARA-EXIT.
+           EXIT.
+       9000-TERMINATION-PARA.
+           STOP RUN.
+       9000-TERMINATION-PARA-EXIT.
+           EXIT.
+

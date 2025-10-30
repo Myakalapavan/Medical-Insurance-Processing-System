@@ -1,0 +1,70 @@
+      ******************************************************************
+      * DCLGEN TABLE(HOLDER_DETAILS)                                   *
+      *        LIBRARY(TECN061.DB2.DCLGEN(DCLHLD))                     *
+      *        ACTION(REPLACE)                                         *
+      *        LANGUAGE(COBOL)                                         *
+      *        NAMES(HV-)                                              *
+      *        QUOTE                                                   *
+      *        LABEL(YES)                                              *
+      *        DBCSDELIM(NO)                                           *
+      *        COLSUFFIX(YES)                                          *
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *
+      ******************************************************************
+           EXEC SQL DECLARE HOLDER_DETAILS TABLE
+           ( HOLDER_ID                      CHAR(5),
+             HOLDER_NAME                    CHAR(10),
+             STREET                         CHAR(20),
+             CITY                           CHAR(20),
+             STATE                          CHAR(20),
+             PIN_CODE                       CHAR(6),
+             PHONE_NUMBER                   CHAR(12),
+             POLICY_NUMBER                  CHAR(10),
+             POLICY_AMOUNT                  CHAR(13),
+             POLICY_ID                      CHAR(5),
+             POLICY_CODE                    CHAR(10),
+             AGENT_CODE                     CHAR(5)
+           ) END-EXEC.
+      ******************************************************************
+      * COBOL DECLARATION FOR TABLE HOLDER_DETAILS                     *
+      ******************************************************************
+       01  DCLHOLDER-DETAILS.
+      *    *************************************************************
+      *                       HOLDER_ID
+           10 HV-HOLDER-ID         PIC X(5).
+      *    *************************************************************
+      *                       HOLDER_NAME
+           10 HV-HOLDER-NAME       PIC X(10).
+      *    *************************************************************
+      *                       STREET
+           10 HV-STREET            PIC X(20).
+      *    *************************************************************
+      *                       CITY
+           10 HV-CITY              PIC X(20).
+      *    *************************************************************
+      *                       STATE
+           10 HV-STATE             PIC X(20).
+      *    *************************************************************
+      *                       PIN_CODE
+           10 HV-PIN-CODE          PIC X(6).
+      *    *************************************************************
+      *                       PHONE_NUMBER
+           10 HV-PHONE-NUMBER      PIC X(12).
+      *    *************************************************************
+      *                       POLICY_NUMBER
+           10 HV-POLICY-NUMBER     PIC X(10).
+      *    *************************************************************
+      *                       POLICY_AMOUNT
+           10 HV-POLICY-AMOUNT     PIC X(13).
+      *    *************************************************************
+      *                       POLICY_ID
+           10 HV-POLICY-ID         PIC X(5).
+      *    *************************************************************
+      *                       POLICY_CODE
+           10 HV-POLICY-CODE       PIC X(10).
+      *    *************************************************************
+      *                       AGENT_CODE
+           10 HV-AGENT-CODE        PIC X(5).
+      ******************************************************************
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 12      *
+      ******************************************************************
+

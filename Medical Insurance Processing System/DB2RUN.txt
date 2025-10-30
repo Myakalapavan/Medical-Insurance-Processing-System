@@ -1,0 +1,22 @@
+//TECN061R JOB NOTIFY=&SYSUID                                           00010004
+//JOBLIB   DD  DISP=SHR,                                                00020006
+//            DSN=DSN910.DB9G.SDSNEXIT                                  00030006
+//         DD DISP=SHR,                                                 00040006
+//            DSN=DSN910.SDSNLOAD                                       00050006
+//PH02CS04 EXEC PGM=IKJEFT01,DYNAMNBR=20,COND=(4,LT)                    00060000
+//SYSTSPRT DD SYSOUT=*                                                  00070000
+//SYSPRINT DD SYSOUT=*                                                  00080000
+//SYSOUT   DD SYSOUT=*                                                  00090000
+//SYSIN    DD *                                                         00100016
+//*FNLPSF   DD DSN=TECN061.FINAL.HOLDER.DETAILS.INPUT,DISP=SHR          00101031
+//*ERRPSF   DD DSN=TECN061.FINAL.ERROR.PS,DISP=OLD                      00102031
+//*MKSDS    DD DSN=TECN061.MEDICAL.INSURNSE.KSDS,DISP=OLD               00102131
+//MKSDS    DD DSN=TECN061.MEDICAL.INSURNSE.KSDS,DISP=SHR                00102231
+//REPT     DD DSN=TECN061.FINAL.MED.INSURNSE.REPORT,DISP=OLD            00102331
+/*                                                                      00103016
+//SYSTSIN  DD *                                                         00110000
+  DSN SYSTEM(DB9G)                                                      00120003
+  RUN PROGRAM(FINRPT) PLAN(TECN061) LIB('TECN061.DB2.LOADLIB')          00130031
+  END                                                                   00140000
+/*                                                                      00150000
+

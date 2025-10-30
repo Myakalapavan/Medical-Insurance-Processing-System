@@ -1,0 +1,191 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FINRPT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT INFILE ASSIGN TO MKSDS
+           ORGANIZATION IS INDEXED
+           ACCESS MODE IS SEQUENTIAL
+           RECORD KEY IS K-HOLDER-ID
+           FILE STATUS IS WS-FS1.
+           SELECT REPORT1 ASSIGN TO REPT
+           ORGANIZATION IS SEQUENTIAL
+           ACCESS MODE IS SEQUENTIAL
+           FILE STATUS IS WS-FS2.
+       DATA DIVISION.
+       FILE SECTION.
+       FD INFILE
+           RECORD CONTAINS 80 CHARACTERS.
+       01 I001-MKSDS.
+           05 K-HOLDER-ID     PIC X(5).
+           05 FILLER          PIC X.
+           05 K-POLICY-ID     PIC X(5).
+           05 FILLER          PIC X.
+           05 K-POLICY-CODE   PIC X(10).
+           05 FILLER          PIC X.
+           05 K-AGENT-CODE    PIC X(5).
+           05 FILLER          PIC X(52).
+       FD REPORT1
+           RECORDING MODE IS F.
+       01  REPORT1-REC.
+           05 R-HOLDER-ID     PIC X(5).
+           05 FILLER          PIC X(5).
+           05 R-POLICY-ID     PIC X(5).
+           05 FILLER          PIC X(5).
+           05 R-POLICY-CODE   PIC X(10).
+           05 FILLER          PIC X.
+           05 R-AGENT-CODE    PIC X(5).
+           05 FILLER          PIC X(44).
+       WORKING-STORAGE SECTION.
+       01 LN-CNT          PIC 9(4) VALUE 0000.
+       01 FILE-STATUS.
+           05 WS-FS1            PIC 9(2).
+             88 FS1-SUCCESS    VALUE 00.
+             88 FS1-EOF        VALUE 10.
+           05 WS-FS2            PIC 9(2).
+             88 FS2-SUCCESS    VALUE 00.
+             88 FS2-EOF        VALUE 10.
+       01 HEADER1.
+           05 FILLER          PIC X(20).
+           05 FILLER          PIC X(28)
+                   VALUE 'MEDICAL AGENTS DETAIL REPORT'.
+           05 FILLER          PIC X(32).
+       01 FILLER2           PIC X(80).
+       01 HEADER2.
+           05 FILLER          PIC X(5) VALUE 'DATE:'.
+           05 DATE1           PIC X(8).
+           05 FILLER          PIC X(38).
+           05 PAGEN           PIC X(5) VALUE 'PAGE:'.
+           05 PG-CNT          PIC 9(4) VALUE 1.
+           05 FILLER          PIC X(20).
+       01 HEADER3.
+           05 FILLER          PIC X(5) VALUE 'TIME:'.
+           05 TIME1           PIC X(8).
+           05 FILLER          PIC X(38).
+           05 REPORTN         PIC X(10) VALUE 'REPORT-ID:'.
+           05 ID1             PIC 9(4) VALUE 1002.
+           05 FILLER          PIC X(15).
+       01 CN1.
+           05 FILLER          PIC X(9) VALUE 'HOLDER ID'.
+           05 FILLER          PIC X.
+           05 FILLER          PIC X(9) VALUE 'POLICY ID'.
+           05 FILLER          PIC X.
+           05 FILLER          PIC X(11) VALUE 'POLICY CODE'.
+           05 FILLER          PIC X.
+           05 FILLER          PIC X(10) VALUE 'AGENT CODE'.
+           05 FILLER          PIC X(38).
+       01 CN2.
+           05 FILLER          PIC X(9) VALUE ALL '-'.
+           05 FILLER          PIC X.
+           05 FILLER          PIC X(9) VALUE ALL '-'.
+           05 FILLER          PIC X.
+           05 FILLER          PIC X(11) VALUE ALL '-'.
+           05 FILLER          PIC X.
+           05 FILLER          PIC X(10) VALUE ALL '-'.
+           05 FILLER          PIC X(38).
+       01 HEADER4.
+           05 FILLER          PIC X(50).
+           05 PAGEN           PIC X(5) VALUE 'PAGE'.
+           05 PG-CNT1         PIC 9(4).
+           05 FILLER          PIC X(21).
+       01 HEADER5.
+           05 FILLER          PIC X(50).
+           05 REPORTN         PIC X(10) VALUE 'REPORT ID:'.
+           05 ID2             PIC 9(4) VALUE 1002.
+           05 FILLER          PIC X(16).
+       01 TRAILER1.
+           05 FILLER          PIC X(34) VALUE ALL '-'.
+           05 EOP1            PIC X(11) VALUE 'END OF PAGE'.
+           05 FILLER          PIC X(35) VALUE ALL '-'.
+       01 TRAILER2.
+           05 FILLER          PIC X(34) VALUE ALL '*'.
+           05 EOP1            PIC X(13) VALUE 'END OF REPORT'.
+           05 FILLER          PIC X(33) VALUE ALL '*'.
+       01 TEMPTIME            PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ACCEPT DATE1 FROM DATE YYYYMMDD.
+           ACCEPT TEMPTIME FROM TIME.
+           MOVE TEMPTIME(1:2) TO TIME1(1:2).
+           MOVE ':' TO TIME1(3:1).
+           MOVE TEMPTIME(3:2) TO TIME1(4:2).
+           MOVE ':' TO TIME1(6:1).
+           MOVE TEMPTIME(5:2) TO TIME1(7:2).
+           PERFORM OPEN-PARA.
+           PERFORM REPORT-PARA.
+           PERFORM AFTER-REPORT.
+           PERFORM CLOSE-PARA.
+           STOP RUN.
+       OPEN-PARA.
+           OPEN INPUT INFILE.
+              EVALUATE TRUE
+               WHEN FS1-SUCCESS
+                DISPLAY 'OPEN COL1 SUCCES'
+               WHEN OTHER
+                DISPLAY 'OPEN COL1 FAILURE ' WS-FS1
+               END-EVALUATE.
+           OPEN OUTPUT REPORT1.
+           EVALUATE TRUE
+            WHEN FS2-SUCCESS
+             WRITE REPORT1-REC FROM HEADER1
+             WRITE REPORT1-REC FROM FILLER2
+             WRITE REPORT1-REC FROM HEADER2
+             WRITE REPORT1-REC FROM HEADER3
+             WRITE REPORT1-REC FROM CN1
+             WRITE REPORT1-REC FROM CN2
+             DISPLAY 'REPORT OPEN SUCCESS'
+            WHEN OTHER
+             DISPLAY 'REPORT OPEN FAILS' WS-FS2
+           END-EVALUATE.
+       CLOSE-PARA.
+           CLOSE INFILE.
+           EVALUATE TRUE
+            WHEN FS1-SUCCESS
+             DISPLAY 'CLOSE SUCCES'
+            WHEN OTHER
+             DISPLAY 'CLOSE FAILURE ' WS-FS1
+           END-EVALUATE.
+           WRITE REPORT1-REC FROM TRAILER2
+           CLOSE REPORT1.
+           EVALUATE TRUE
+            WHEN FS2-SUCCESS
+             DISPLAY 'CLOSE SUCCES REPORT'
+            WHEN OTHER
+             DISPLAY 'OPEN FAILURE REPORT ' WS-FS2
+           END-EVALUATE.
+       REPORT-PARA.
+           PERFORM REPORT2-PARA UNTIL FS1-EOF.
+       REPORT2-PARA.
+           READ INFILE.
+           EVALUATE TRUE
+            WHEN FS1-SUCCESS
+             IF LN-CNT = 10 THEN
+               PERFORM TRAILER-PARA
+               ADD 1 TO PG-CNT
+               MOVE PG-CNT TO PG-CNT1
+               PERFORM HEADER-PARA
+               MOVE 0 TO LN-CNT
+             END-IF
+             PERFORM LOAD-PARA
+            WHEN FS1-EOF
+             DISPLAY 'END OF THE KSDS RECORDS'
+           END-EVALUATE.
+       LOAD-PARA.
+           ADD 1 TO LN-CNT
+           MOVE K-HOLDER-ID     TO R-HOLDER-ID
+           MOVE K-POLICY-ID     TO R-POLICY-ID
+           MOVE K-POLICY-CODE   TO R-POLICY-CODE
+           MOVE K-AGENT-CODE    TO R-AGENT-CODE
+           WRITE REPORT1-REC.
+       HEADER-PARA.
+           WRITE REPORT1-REC FROM HEADER4.
+           WRITE REPORT1-REC FROM HEADER5.
+           WRITE REPORT1-REC FROM CN1.
+           WRITE REPORT1-REC FROM CN2.
+       TRAILER-PARA.
+               WRITE REPORT1-REC FROM TRAILER1.
+       AFTER-REPORT.
+           IF LN-CNT > 0 THEN
+               PERFORM TRAILER-PARA
+           END-IF.
+

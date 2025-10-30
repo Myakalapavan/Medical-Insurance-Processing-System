@@ -1,0 +1,19 @@
+//TECN061B JOB ,,NOTIFY=&SYSUID,CLASS=A,MSGLEVEL=(1,1),MSGCLASS=H       00010007
+//JOBLIB   DD  DISP=SHR,                                                00020000
+//            DSN=DSN910.DB9G.SDSNEXIT                                  00030007
+//         DD DISP=SHR,                                                 00040000
+//            DSN=DSN910.SDSNLOAD                                       00050007
+//BIND     EXEC PGM=IKJEFT01,DYNAMNBR=20                                00060000
+//DBRMLIB  DD DISP=SHR,                                                 00070000
+//         DSN=TECN061.DB2.DBRM        --> DBRM LIBRARY                 00080008
+//SYSTSPRT DD SYSOUT=*                                                  00090000
+//SYSPRINT DD SYSOUT=*                                                  00100000
+//SYSUMUMP DD SYSOUT=*                                                  00110000
+//SYSOUT   DD SYSOUT=*                                                  00120000
+//REPORT   DD SYSOUT=*                                                  00130000
+//SYSTSIN  DD *                                                         00140000
+  DSN SYSTEM(DB9G)                                                      00150006
+  BIND PLAN(TECN061) MEMBER(FINRPT) ISOLATION(CS) ACTION(REP) -         00160021
+  ENCODING(EBCDIC) CURRENTDATA(YES)                                     00170013
+//*                                                                     00180000
+

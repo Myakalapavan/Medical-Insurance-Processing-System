@@ -1,0 +1,16 @@
+//TECN061J JOB NOTIFY=&SYSUID                                           00010000
+//STEP0001 EXEC PGM=IDCAMS                                              00020004
+//SYSPRINT DD  SYSOUT=*                                                 00030001
+//SYSOUT   DD  SYSOUT=*                                                 00031004
+//SYSIN    DD  *                                                        00040000
+  DELETE TECN061.MEDICAL.INSURNSE.KSDS                                  00050007
+  DEFINE CLUSTER(NAME(TECN061.MEDICAL.INSURNSE.KSDS)   -                00060007
+  INDEXED                                              -                00061000
+  KEYS(5 0)                                            -                00062000
+  FREESPACE(10 10)                                     -                00063000
+  RECORDSIZE(80 80)                                 -                   00070004
+  TRACKS(5 5)                                          -                00080000
+  CISZ(512)                                            -                00090000
+  VOLUME(ZAPRD4))                                                       00100006
+/*                                                                      00110000
+

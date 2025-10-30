@@ -1,0 +1,15 @@
+//TECN061J JOB NOTIFY=&SYSUID                                           00010000
+//STEP001  EXEC PGM=IDCAMS                                              00020000
+//SYSPRINT DD  SYSOUT=*                                                 00030000
+//SYSIN    DD  *                                                        00040000
+  DEFINE AIX(NAME(TECN061.MEDICAL.INSURNSE.AIX)   -                     00050001
+  RELATE(TECN061.MEDICAL.INSURNSE.KSDS)   -                             00060001
+  KEYS(5 21)                    -                                       00070002
+  FREESPACE(10 10)   -                                                  00080002
+  VOLUME(ZAPRD4)     -                                                  00081003
+  CISZ(512)          -                                                  00082003
+  TRACKS(3 2)        -                                                  00083004
+  NONUNIQUEKEY       -                                                  00090002
+  UPGRADE)                                                              00100002
+/*                                                                      00110002
+
